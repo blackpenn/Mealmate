@@ -1,0 +1,46 @@
+/* MealMate colour theme, loaded after Bootstrap. */
+:root {
+  --mm-green: #6aa12f;
+  --mm-green-light: #7aac46;
+  --mm-green-dark: #5f9526;
+  --mm-blue: #229be4;
+
+  --bs-success: var(--mm-green);
+  --bs-success-rgb: 106, 161, 47;
+}
+
+.navbar.bg-success {
+  background-image: linear-gradient(180deg, var(--mm-green-light), var(--mm-green-dark));
+}
+
+.navbar-dark .nav-link {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.navbar-dark .nav-link:hover,
+.navbar-dark .nav-link:focus {
+  color: #fff;
+}
+
+main h1.h3 {
+  color: var(--mm-blue);
+}
+
+.btn-success {
+  --bs-btn-bg: var(--mm-green);
+  --bs-btn-border-color: var(--mm-green-dark);
+  --bs-btn-hover-bg: var(--mm-green-dark);
+  --bs-btn-hover-border-color: var(--mm-green-dark);
+  --bs-btn-active-bg: var(--mm-green-dark);
+  --bs-btn-active-border-color: var(--mm-green-dark);
+  background-image: linear-gradient(180deg, var(--mm-green-light), var(--mm-green-dark));
+}
+
+.btn-outline-success {
+  --bs-btn-color: var(--mm-green-dark);
+  --bs-btn-border-color: var(--mm-green);
+  --bs-btn-hover-bg: var(--mm-green);
+  --bs-btn-hover-border-color: var(--mm-green);
+  --bs-btn-active-bg: var(--mm-green-dark);
+  --bs-btn-active-border-color: var(--mm-green-dark);
+}
