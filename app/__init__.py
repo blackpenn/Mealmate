@@ -19,9 +19,11 @@ def create_app(config=None):
 
     from .members.routes import bp as members_bp
     from .meals.routes import bp as meals_bp
+    from .expenses.routes import bp as expenses_bp
 
     app.register_blueprint(members_bp)
     app.register_blueprint(meals_bp)
+    app.register_blueprint(expenses_bp)
 
     @app.route("/")
     def index():
