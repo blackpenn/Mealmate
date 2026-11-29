@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Billing{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Monthly billing</h1>
+<form method="get" class="row g-2 mb-3" id="billing-form">
+  <div class="col-auto"><input type="month" class="form-control" name="month" value="{{ month }}"></div>
+  <div class="col-auto">
+    <select class="form-select" name="method" id="billing-method">
+      {% for s in strategies %}<option value="{{ s.key }}" {{ "selected" if s.key == method }}>{{ s.label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-success" id="show-bill">Calculate</button></div>
+</form>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card"><div class="card-body"><div class="small text-muted">Total bazar</div><div class="fs-5" id="total-expense">{{ "%.2f"|format(report.total_expense) }} Tk</div></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><div class="small text-muted">Total meals</div><div class="fs-5" id="total-meals">{{ report.total_meals }}</div></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><div class="small text-muted">Meal rate</div><div class="fs-5" id="meal-rate">{{ "%.2f"|format(report.meal_rate) }} Tk</div></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><div class="small text-muted">Total deposits</div><div class="fs-5">{{ "%.2f"|format(report.total_deposit) }} Tk</div></div></div></div>
+</div>
+<table class="table bg-white" id="bill-table">
+  <thead><tr><th>Room</th><th>Name</th><th class="text-end">Meals</th><th class="text-end">Cost</th><th class="text-end">Deposit</th><th class="text-end">Balance</th></tr></thead>
+  <tbody>
+  {% for b in report.bills %}
+    <tr>
+      <td>{{ b.room }}</td><td>{{ b.name }}</td><td class="text-end">{{ b.meals }}</td>
+      <td class="text-end">{{ "%.2f"|format(b.cost) }}</td><td class="text-end">{{ "%.2f"|format(b.deposit) }}</td>
+      <td class="text-end fw-semibold {{ 'text-danger' if b.balance < 0 else 'text-success' }}">{{ "%.2f"|format(b.balance) }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-muted">Nothing to bill this month.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="small text-muted">Negative balance = the member must pay the mess. Positive = carried forward / refunded.</p>
+{% endblock %}
