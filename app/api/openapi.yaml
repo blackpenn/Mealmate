@@ -1,0 +1,301 @@
+openapi: 3.0.3
+info:
+  title: MealMate API
+  version: 1.0.0
+  description: |
+    REST API of MealMate, a hall meal management system.
+    Amounts are in taka (BDT). Dates are `YYYY-MM-DD`, months are `YYYY-MM`.
+servers:
+  - url: /
+tags:
+  - name: Members
+  - name: Meals
+  - name: Expenses
+  - name: Deposits
+  - name: Billing
+
+paths:
+  /api/members:
+    get:
+      tags: [Members]
+      summary: List members
+      parameters:
+        - name: active
+          in: query
+          description: Set to `true` to list only active members
+          schema: { type: string, enum: ["true", "false"] }
+      responses:
+        "200":
+          description: All members
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Member" } }
+    post:
+      tags: [Members]
+      summary: Register a new member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewMember" }
+      responses:
+        "201":
+          description: Member created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Member" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /api/members/{member_id}:
+    get:
+      tags: [Members]
+      summary: Get one member
+      parameters:
+        - name: member_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: The member
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Member" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/meals:
+    get:
+      tags: [Meals]
+      summary: Meal counts for one day
+      parameters:
+        - name: date
+          in: query
+          description: Defaults to today
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Counts per member
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  date: { type: string, format: date }
+                  counts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        member_id: { type: integer }
+                        count: { type: integer }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      tags: [Meals]
+      summary: Record (or change) a member's meals for a day
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MealEntry" }
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MealEntry" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/expenses:
+    get:
+      tags: [Expenses]
+      summary: Bazar expenses of a month
+      parameters:
+        - $ref: "#/components/parameters/Month"
+      responses:
+        "200":
+          description: Expenses and their total
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  expenses: { type: array, items: { $ref: "#/components/schemas/Expense" } }
+                  total: { type: number, example: 4250.5 }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      tags: [Expenses]
+      summary: Add a bazar expense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewExpense" }
+      responses:
+        "201":
+          description: Expense added
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Expense" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /api/deposits:
+    get:
+      tags: [Deposits]
+      summary: Deposits of a month
+      parameters:
+        - $ref: "#/components/parameters/Month"
+      responses:
+        "200":
+          description: Deposits
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Deposit" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      tags: [Deposits]
+      summary: Take a deposit through a payment gateway (cash or bKash)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewDeposit" }
+      responses:
+        "201":
+          description: Payment succeeded and the deposit was saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Deposit" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "402":
+          description: The payment gateway refused the payment
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/billing:
+    get:
+      tags: [Billing]
+      summary: Monthly bill of every member
+      parameters:
+        - $ref: "#/components/parameters/Month"
+        - name: method
+          in: query
+          description: How the cost is shared (Strategy pattern)
+          schema: { type: string, enum: [per_meal, equal], default: per_meal }
+      responses:
+        "200":
+          description: The monthly report
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BillingReport" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+components:
+  parameters:
+    Month:
+      name: month
+      in: query
+      description: Month as YYYY-MM (defaults to the current month)
+      schema: { type: string, example: "2026-11" }
+
+  responses:
+    BadRequest:
+      description: Invalid input
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Record not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: { type: string, example: Amount must be greater than 0 }
+
+    NewMember:
+      type: object
+      required: [name, room, phone]
+      properties:
+        name: { type: string, example: Mahi }
+        room: { type: string, example: "214" }
+        phone: { type: string, pattern: "^01[3-9][0-9]{8}$", example: "01712345678" }
+
+    Member:
+      allOf:
+        - $ref: "#/components/schemas/NewMember"
+        - type: object
+          properties:
+            id: { type: integer, example: 1 }
+            active: { type: boolean }
+            joined_on: { type: string, format: date }
+
+    MealEntry:
+      type: object
+      required: [member_id, date, count]
+      properties:
+        id: { type: integer, nullable: true, readOnly: true }
+        member_id: { type: integer, example: 1 }
+        date: { type: string, format: date, example: "2026-11-20" }
+        count: { type: integer, minimum: 0, maximum: 3, example: 2 }
+
+    NewExpense:
+      type: object
+      required: [date, item, amount]
+      properties:
+        date: { type: string, format: date, example: "2026-11-20" }
+        item: { type: string, example: Rice 10 kg }
+        amount: { type: number, minimum: 0.01, example: 750 }
+
+    Expense:
+      allOf:
+        - $ref: "#/components/schemas/NewExpense"
+        - type: object
+          properties:
+            id: { type: integer }
+
+    NewDeposit:
+      type: object
+      required: [member_id, amount, method]
+      properties:
+        member_id: { type: integer, example: 1 }
+        amount: { type: number, minimum: 0.01, example: 2000 }
+        method: { type: string, enum: [cash, bkash] }
+        date: { type: string, format: date, description: Defaults to today }
+
+    Deposit:
+      type: object
+      properties:
+        id: { type: integer }
+        member_id: { type: integer }
+        date: { type: string, format: date }
+        amount: { type: number }
+        method: { type: string }
+        reference: { type: string, example: BK3F9A21C0 }
+
+    MemberBill:
+      type: object
+      properties:
+        member_id: { type: integer }
+        name: { type: string }
+        room: { type: string }
+        meals: { type: integer }
+        cost: { type: number }
+        deposit: { type: number }
+        balance: { type: number, description: "deposit - cost (negative means the member owes money)" }
+
+    BillingReport:
+      type: object
+      properties:
+        month: { type: string, example: "2026-11" }
+        method: { type: string, example: per_meal }
+        total_meals: { type: integer }
+        total_expense: { type: number }
+        meal_rate: { type: number }
+        total_deposit: { type: number }
+        bills: { type: array, items: { $ref: "#/components/schemas/MemberBill" } }

@@ -1,7 +1,13 @@
-"""JSON REST API for all MealMate modules."""
-from dataclasses import asdict
+"""JSON REST API, documented with OpenAPI 3 (openapi.yaml) and Swagger UI.
 
-from flask import Blueprint, jsonify, request
+Open http://127.0.0.1:5000/api/docs to read and try every endpoint.
+tests/integration/test_openapi_contract.py fails if this file and
+openapi.yaml ever disagree.
+"""
+from dataclasses import asdict
+from pathlib import Path
+
+from flask import Blueprint, Response, jsonify, render_template, request
 
 from ..billing.service import BillingService
 from ..billing.strategies import get_strategy
@@ -13,6 +19,7 @@ from ..payments.service import PaymentService
 from ..utils import current_month, parse_month, today_str
 
 bp = Blueprint("api", __name__, url_prefix="/api")
+SPEC_PATH = Path(__file__).with_name("openapi.yaml")
 
 
 # ---------- error handling: exceptions become JSON with the right status ----------
@@ -40,6 +47,17 @@ def _body():
 
 def _month_arg():
     return parse_month(request.args.get("month") or current_month())
+
+
+# ---------- documentation ----------
+@bp.get("/openapi.yaml")
+def openapi_spec():
+    return Response(SPEC_PATH.read_text(encoding="utf-8"), mimetype="application/yaml")
+
+
+@bp.get("/docs")
+def swagger_ui():
+    return render_template("api/swagger.html")
 
 
 # ---------- members ----------
