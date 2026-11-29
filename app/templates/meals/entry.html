@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Meals{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Daily meals</h1>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto"><input type="date" class="form-control" name="date" value="{{ day }}"></div>
+  <div class="col-auto"><button class="btn btn-outline-success">Open date</button></div>
+</form>
+{% if members %}
+<form method="post" id="meal-form">
+  <input type="hidden" name="date" value="{{ day }}">
+  <table class="table bg-white">
+    <thead><tr><th>Room</th><th>Name</th><th style="width:10rem">Meals (0-3)</th></tr></thead>
+    <tbody>
+    {% for m in members %}
+      <tr>
+        <td>{{ m.room }}</td><td>{{ m.name }}</td>
+        <td><input type="number" min="0" max="3" class="form-control" name="count_{{ m.id }}"
+                   id="count_{{ m.id }}" value="{{ counts.get(m.id, 0) }}"></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <button class="btn btn-success" id="save-meals">Save meals for {{ day }}</button>
+</form>
+{% else %}
+<p class="text-muted">Add members first.</p>
+{% endif %}
+{% endblock %}

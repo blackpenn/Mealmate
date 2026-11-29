@@ -18,8 +18,10 @@ def create_app(config=None):
     Database(app.config["DATABASE"])  # create the singleton + tables
 
     from .members.routes import bp as members_bp
+    from .meals.routes import bp as meals_bp
 
     app.register_blueprint(members_bp)
+    app.register_blueprint(meals_bp)
 
     @app.route("/")
     def index():
