@@ -22,12 +22,14 @@ def create_app(config=None):
     from .expenses.routes import bp as expenses_bp
     from .payments.routes import bp as payments_bp
     from .billing.routes import bp as billing_bp
+    from .api.routes import bp as api_bp
 
     app.register_blueprint(members_bp)
     app.register_blueprint(meals_bp)
     app.register_blueprint(expenses_bp)
     app.register_blueprint(payments_bp)
     app.register_blueprint(billing_bp)
+    app.register_blueprint(api_bp)
 
     @app.route("/")
     def index():
