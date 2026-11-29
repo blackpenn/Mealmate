@@ -17,6 +17,10 @@ def create_app(config=None):
 
     Database(app.config["DATABASE"])  # create the singleton + tables
 
+    from .members.routes import bp as members_bp
+
+    app.register_blueprint(members_bp)
+
     @app.route("/")
     def index():
         return render_template("index.html")
