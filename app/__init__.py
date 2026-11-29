@@ -21,14 +21,17 @@ def create_app(config=None):
     from .meals.routes import bp as meals_bp
     from .expenses.routes import bp as expenses_bp
     from .payments.routes import bp as payments_bp
+    from .billing.routes import bp as billing_bp
 
     app.register_blueprint(members_bp)
     app.register_blueprint(meals_bp)
     app.register_blueprint(expenses_bp)
     app.register_blueprint(payments_bp)
+    app.register_blueprint(billing_bp)
 
     @app.route("/")
     def index():
-        return render_template("index.html")
+        from .billing.routes import dashboard_summary
+        return render_template("index.html", summary=dashboard_summary())
 
     return app
