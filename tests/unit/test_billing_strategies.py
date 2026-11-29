@@ -21,6 +21,12 @@ class TestPerMealStrategy:
         costs = PerMealStrategy().share_costs(100, {1: 1, 2: 2})
         assert costs == {1: 33.33, 2: 66.67}
 
+    def test_no_meals_means_zero_cost_not_crash(self):
+        # Added during code review of the billing PR (ZeroDivisionError bug)
+        costs = PerMealStrategy().share_costs(500, {1: 0, 2: 0})
+        assert costs == {1: 0.0, 2: 0.0}
+        assert PerMealStrategy().meal_rate(500, {1: 0}) == 0.0
+
     def test_member_with_zero_meals_pays_nothing(self):
         assert PerMealStrategy().share_costs(900, {1: 30, 2: 0})[2] == 0.0
 

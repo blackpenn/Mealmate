@@ -20,7 +20,7 @@ class BillingStrategy(ABC):
 
     def meal_rate(self, total_expense, meals_by_member):
         total_meals = sum(meals_by_member.values())
-        return round(total_expense / total_meals, 2)
+        return round(total_expense / total_meals, 2) if total_meals else 0.0
 
 
 class PerMealStrategy(BillingStrategy):
@@ -31,7 +31,10 @@ class PerMealStrategy(BillingStrategy):
     label = "Per meal (meal rate)"
 
     def share_costs(self, total_expense, meals_by_member):
-        rate = total_expense / sum(meals_by_member.values())  # unrounded, so totals stay exact
+        total_meals = sum(meals_by_member.values())
+        if total_meals == 0:
+            return {member_id: 0.0 for member_id in meals_by_member}
+        rate = total_expense / total_meals  # unrounded, so totals stay exact
         return {member_id: round(meals * rate, 2)
                 for member_id, meals in meals_by_member.items()}
 
