@@ -1,0 +1,24 @@
+"""MealMate - Hall Meal Management System.
+
+`create_app` builds the Flask app. Each module (members, meals, ...) is a
+Flask Blueprint, so a new feature is added by writing a new blueprint and
+registering it here - nothing else has to change.
+"""
+from flask import Flask, render_template
+
+from .db import Database
+
+
+def create_app(config=None):
+    app = Flask(__name__)
+    app.config.update(SECRET_KEY="dev-change-me", DATABASE="mealmate.db")
+    if config:
+        app.config.update(config)
+
+    Database(app.config["DATABASE"])  # create the singleton + tables
+
+    @app.route("/")
+    def index():
+        return render_template("index.html")
+
+    return app
